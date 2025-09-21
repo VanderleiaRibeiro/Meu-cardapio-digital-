@@ -1,12 +1,15 @@
 // src/data/api.js
-import { API_URL } from './config';
+import { API_URL } from "./config";
 
 async function fetchWithTimeout(resource, { timeout = 8000, ...options } = {}) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const res = await fetch(resource, { ...options, signal: controller.signal });
+    const res = await fetch(resource, {
+      ...options,
+      signal: controller.signal,
+    });
     return res;
   } finally {
     clearTimeout(id);
@@ -15,7 +18,9 @@ async function fetchWithTimeout(resource, { timeout = 8000, ...options } = {}) {
 
 export async function getProducts() {
   try {
-    const res = await fetchWithTimeout(`${API_URL}/products`, { timeout: 8000 });
+    const res = await fetchWithTimeout(`${API_URL}/products`, {
+      timeout: 8000,
+    });
     const json = await res.json().catch(() => ({}));
 
     if (!res.ok || !json?.success) {
@@ -25,9 +30,9 @@ export async function getProducts() {
 
     return json.data; // array de produtos
   } catch (err) {
-    console.error('[getProducts] Falha ao buscar produtos:', err);
-    throw err.name === 'AbortError'
-      ? new Error('Tempo de conexão excedido. Verifique a rede/URL da API.')
+    console.error("[getProducts] Falha ao buscar produtos:", err);
+    throw err.name === "AbortError"
+      ? new Error("Tempo de conexão excedido. Verifique a rede/URL da API.")
       : err;
   }
 }
